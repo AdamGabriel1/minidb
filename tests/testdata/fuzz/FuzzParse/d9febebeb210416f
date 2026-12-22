@@ -1,0 +1,2 @@
+go test fuzz v1
+string("SELECT A FROM A WHERE(A=0 OR A IS NOT NULL)AND A=-0. ORDER BY A , A000000")

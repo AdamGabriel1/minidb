@@ -1,0 +1,27 @@
+# Binários e compilados
+/minidb
+/minidb
+*.exe
+*.test
+*.out
+bin/
+dist/
+
+# Bancos e dados locais
+*.db
+*.db-*
+*.minidb
+*.sqlite*
+
+# Segredos e ambiente
+.env
+.env.*
+!.env.example
+*.zip
+
+# Sistema e editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.vs/
