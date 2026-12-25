@@ -2,6 +2,7 @@
 //
 //	minidb arquivo.db            modo interativo
 //	minidb arquivo.db < x.sql    executa um roteiro e para no primeiro erro
+//	minidb studio arquivo.db     interface web com as estruturas internas
 package main
 
 import (
@@ -12,8 +13,15 @@ import (
 )
 
 func main() {
+	if len(os.Args) == 3 && os.Args[1] == "studio" {
+		if err := runStudio(os.Args[2]); err != nil {
+			fmt.Fprintln(os.Stderr, "erro:", err)
+			os.Exit(1)
+		}
+		return
+	}
 	if len(os.Args) != 2 || os.Args[1] == "-h" || os.Args[1] == "--help" {
-		fmt.Fprintln(os.Stderr, "uso: minidb <arquivo>")
+		fmt.Fprintln(os.Stderr, "uso: minidb <arquivo> | minidb studio <arquivo>")
 		os.Exit(2)
 	}
 	db, err := engine.Open(os.Args[1], engine.Options{})

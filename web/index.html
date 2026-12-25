@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>minidb por dentro</title>
+<meta name="description" content="Escreva SQL e veja a B+Tree, o WAL e as versões de cada linha mudarem.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%23202a44'/><g fill='%23ffd23f'><rect x='11' y='5' width='10' height='7'/><rect x='3' y='20' width='10' height='7'/><rect x='19' y='20' width='10' height='7'/></g></svg>">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header>
+  <h1>minidb por dentro</h1>
+  <p>Escreva SQL e veja a árvore, o log e as versões de cada linha mudarem. <span id="onde"></span></p>
+</header>
+<main>
+  <section class="sessoes" aria-label="Sessões SQL">
+    <form class="sessao a" data-sessao="A">
+      <div class="topo"><h2>Sessão A</h2><span class="tx"></span></div>
+      <textarea aria-label="SQL da sessão A" spellcheck="false" rows="6"></textarea>
+      <div class="botoes"><button>Executar</button><button type="button" data-sql="BEGIN">BEGIN</button><button type="button" data-sql="COMMIT">COMMIT</button><button type="button" data-sql="ROLLBACK">ROLLBACK</button></div>
+      <div class="saida" aria-live="polite"></div>
+    </form>
+    <form class="sessao b" data-sessao="B">
+      <div class="topo"><h2>Sessão B</h2><span class="tx"></span></div>
+      <textarea aria-label="SQL da sessão B" spellcheck="false" rows="6"></textarea>
+      <div class="botoes"><button>Executar</button><button type="button" data-sql="BEGIN">BEGIN</button><button type="button" data-sql="COMMIT">COMMIT</button><button type="button" data-sql="ROLLBACK">ROLLBACK</button></div>
+      <div class="saida" aria-live="polite"></div>
+    </form>
+  </section>
+
+  <section class="acoes" aria-label="Operações do banco">
+    <button type="button" id="exemplo">Carregar exemplo</button>
+    <button type="button" data-op="checkpoint">Checkpoint</button>
+    <button type="button" data-op="vacuum">Vacuum</button>
+    <button type="button" data-op="verificar">Verificar</button>
+    <button type="button" data-op="matar" hidden>Matar o processo</button>
+    <p id="aviso" role="status">Carregando o banco…</p>
+  </section>
+
+  <section>
+    <div class="topo"><h2>B+Tree</h2><label>Árvore <select id="espaco"></select></label></div>
+    <p class="nota" id="resumo-arvore"></p>
+    <div class="arvore" tabindex="0" role="region" aria-label="Nós da árvore"><div id="arvore"></div></div>
+  </section>
+
+  <div class="dupla">
+    <section>
+      <h2>Versões</h2>
+      <p class="nota">Um UPDATE não apaga a linha antiga: grava outra versão, com o número do commit. A e B marcam a versão que cada transação aberta enxerga.</p>
+      <div class="rolagem" tabindex="0" role="region" aria-label="Versões"><table id="versoes"></table></div>
+    </section>
+    <section>
+      <h2>WAL</h2>
+      <p class="nota" id="resumo-wal"></p>
+      <div class="rolagem" tabindex="0" role="region" aria-label="Registros do WAL"><table id="wal"></table></div>
+    </section>
+  </div>
+</main>
+<!-- wasm -->
+<script type="module" src="pagina.js"></script>
+</body>
+</html>

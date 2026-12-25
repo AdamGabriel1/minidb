@@ -12,6 +12,21 @@ go build ./cmd/minidb
 ./minidb loja.db < roteiro.sql # para no primeiro erro
 ```
 
+### Ver o banco por dentro
+
+```sh
+./minidb studio loja.db    # abre em http://127.0.0.1:8095, só nesta máquina
+```
+
+A página tem duas sessões SQL e mostra, a cada comando, os nós da B+Tree, as versões de cada linha (e qual delas cada transação enxerga) e os registros do WAL. O arquivo fica travado enquanto o studio está aberto.
+
+O mesmo studio roda sem servidor, com o banco na memória do navegador. Nessa versão dá também para "matar o processo" e ver a recuperação pelo WAL:
+
+```sh
+./scripts/montar-site.sh                 # gera dist/, com cerca de 5 MB
+python3 -m http.server -d dist 8096      # http://localhost:8096
+```
+
 ```sql
 CREATE TABLE cliente (id INT PRIMARY KEY, nome TEXT, saldo FLOAT, ativo BOOL);
 CREATE INDEX cliente_nome ON cliente (nome);
