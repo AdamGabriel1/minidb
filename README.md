@@ -1,5 +1,7 @@
 # minidb
 
+**[Experimente no navegador](https://adamgabriel1.github.io/minidb/)**: o banco roda inteiro na sua máquina, sem instalar nada.
+
 Banco de dados embarcado em Go, transacional e persistente: B+Tree em páginas de 4 KB, WAL com recuperação após falha, MVCC com Snapshot Isolation e um subconjunto de SQL. Usa só a biblioteca padrão (Go 1.22+).
 
 O projeto está descrito em [docs/ARQUITETURA.md](docs/ARQUITETURA.md).
