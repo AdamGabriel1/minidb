@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"slices"
 	"strconv"
 	"strings"
 	"unicode"
@@ -25,9 +26,16 @@ const help = `Comandos:
   .quit              sai
 Comandos SQL terminam com ';' e podem ocupar várias linhas.`
 
+// sessao é uma sessão local ou pela rede.
+type sessao interface {
+	Exec(query string) ([]*sql.Result, error)
+	InTx() bool
+	Close()
+}
+
 type repl struct {
-	db          *engine.DB
-	s           *engine.Session
+	db          *engine.DB // nil quando o banco está em outro processo
+	s           sessao
 	out         io.Writer
 	interactive bool
 }
@@ -44,7 +52,9 @@ func (r *repl) run(in io.Reader) error {
 	defer r.s.Close()
 	if r.interactive {
 		fmt.Fprintln(r.out, "minidb: digite .help para ajuda")
-		if rep := r.db.Recovery(); rep.Committed > 0 || rep.Discarded > 0 || rep.Suspicious {
+		if r.db == nil {
+			// quem abriu o arquivo já viu o aviso de recuperação
+		} else if rep := r.db.Recovery(); rep.Committed > 0 || rep.Discarded > 0 || rep.Suspicious {
 			fmt.Fprintf(r.out, "recuperado do WAL: %d transações reaplicadas, %d descartadas\n", rep.Committed, rep.Discarded)
 			if rep.Suspicious {
 				fmt.Fprintln(r.out, "atenção: o WAL tinha um frame corrompido; a cauda foi salva em <arquivo>-wal-suspeito")
@@ -118,6 +128,9 @@ func (r *repl) exec(q string) error {
 func (r *repl) command(line string) error {
 	name, arg, _ := strings.Cut(line, " ")
 	arg = strings.TrimSpace(arg)
+	if r.db == nil && slices.Contains([]string{".tables", ".schema", ".checkpoint", ".vacuum", ".verify", ".stats"}, name) {
+		return fmt.Errorf("%s só funciona com o arquivo aberto direto", name)
+	}
 	switch name {
 	case ".help":
 		fmt.Fprintln(r.out, help)

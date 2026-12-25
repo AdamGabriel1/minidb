@@ -29,6 +29,22 @@ O mesmo studio roda sem servidor, com o banco na memória do navegador. Nessa ve
 python3 -m http.server -d dist 8096      # http://localhost:8096
 ```
 
+### Pela rede
+
+```sh
+./minidb serve loja.db      # atende em 127.0.0.1:5480 e segura o arquivo
+./minidb connect            # em quantos terminais quiser; cada um é uma sessão
+```
+
+Outros programas podem usar o mesmo endereço: mande uma linha de JSON e leia uma linha de volta.
+
+```sh
+$ echo '{"sql": "SELECT id, nome FROM cliente"}' | nc -N 127.0.0.1 5480
+{"resultados":[{"colunas":["id","nome"],"linhas":[[1,"Ana"]],"afetadas":0}],"transacao":false}
+```
+
+Fechar a conexão desfaz a transação aberta. O protocolo não tem senha nem criptografia, por isso só aceita endereço local; de outra máquina, use um túnel SSH (`ssh -L 5480:127.0.0.1:5480 servidor`). Um INT acima de 2^53 é enviado exato, mas algumas linguagens o arredondam ao ler JSON.
+
 ```sql
 CREATE TABLE cliente (id INT PRIMARY KEY, nome TEXT, saldo FLOAT, ativo BOOL);
 CREATE INDEX cliente_nome ON cliente (nome);
@@ -55,6 +71,7 @@ if errors.Is(err, mvcc.ErrWriteConflict) { /* s.Exec("ROLLBACK") e repita */ }
 go test ./...                    # completo
 go test -race ./...              # com detector de corridas; leva alguns minutos
 go test -race -short ./...       # versão rápida
+go test ./tests -run SQLite -sqlite.runs 6000 -timeout 20m  # compara com o sqlite3, com comandos aleatórios
 go test ./tests -fuzz FuzzBTree  # também FuzzParse e FuzzWAL
 ```
 
