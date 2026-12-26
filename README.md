@@ -84,3 +84,7 @@ go test ./tests -fuzz FuzzBTree  # também FuzzParse e FuzzWAL
 - Commits são serializados, um `fsync` por commit.
 - O `Vacuum` é manual (`.vacuum` ou `DB.Vacuum()`). As páginas liberadas são reutilizadas, mas o arquivo não encolhe.
 - Snapshot Isolation permite *write skew*.
+
+## Licença
+
+MIT. Veja [LICENSE](LICENSE).
